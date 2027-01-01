@@ -2,7 +2,7 @@
   "name": "@sheplu/tsconfig",
   "version": "0.1.0",
   "type": "module",
-  "description": "Reusable, fully-descriptive TypeScript 6 and 7 tsconfig bases (node, browser, react) that enforce quality, best-practice and security rules.",
+  "description": "Reusable, fully-descriptive TypeScript 6 and 7 tsconfig bases (node, browser, react) with strict type checking.",
   "license": "MIT",
   "author": "Jean Burellier",
   "keywords": [
