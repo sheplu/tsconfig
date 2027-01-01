@@ -35,13 +35,7 @@
     "./react": "./tsconfig.react.json"
   },
   "scripts": {
-    "test": "npm run test:base && npm run test:node && npm run test:native && npm run test:browser && npm run test:react && npm run test:package",
-    "test:base": "tsc --noEmit --project test/tsconfig.base.test.json",
-    "test:node": "tsc --noEmit --project test/tsconfig.node.test.json",
-    "test:native": "tsc --noEmit --project test/tsconfig.native.test.json",
-    "test:browser": "tsc --noEmit --project test/tsconfig.browser.test.json",
-    "test:react": "tsc --noEmit --project test/tsconfig.react.test.json",
-    "test:package": "node --test 'test/**/*.test.ts'",
+    "test": "node --test 'test/**/*.test.ts'",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit"
   },

@@ -209,9 +209,10 @@ The base uses `module: nodenext` / `moduleResolution: nodenext`, which tracks th
 npm test
 ```
 
-Checks each variant in two ways:
+Packs the package, installs it in temporary projects outside the repository, and uses it there with TypeScript 6 and TypeScript 7:
 
-- compiles a small fixture with the files of this repository, so every option is valid
-- packs the package, installs it in temporary projects outside the repository, and compiles real code there with TypeScript 6 and TypeScript 7
+- every variant compiles real code; the compiled output of a `node` project runs, and a `native` project runs from its `.ts` files
+- the quick start examples of this README compile
+- code that breaks a rule is rejected with the expected error
 
 The tests need Node.js 24 or later. They don't run on Windows.
