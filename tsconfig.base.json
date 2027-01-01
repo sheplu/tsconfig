@@ -35,10 +35,6 @@
     "noResolve": false,
     "noUncheckedSideEffectImports": true,
     "rewriteRelativeImportExtensions": false,
-    "customConditions": [],
-    "moduleSuffixes": [],
-    "paths": {},
-    "rootDirs": [],
     "types": [],
 
     "declaration": true,
@@ -89,7 +85,6 @@
     "disableSolutionSearching": false,
     "disableSourceOfProjectReferenceRedirect": false,
 
-    "disableSizeLimit": false,
-    "plugins": []
+    "disableSizeLimit": false
   }
 }
