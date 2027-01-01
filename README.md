@@ -20,13 +20,15 @@ This package takes the opposite stance: the base is long on purpose. If a flag i
 npm install --save-dev @sheplu/tsconfig typescript
 ```
 
+The package is not on npm yet ([#3](https://github.com/sheplu/tsconfig/issues/3)). Until the first release, run `npm pack` in a clone of this repository and install the `.tgz` file it creates.
+
 ## Variants
 
 | Variant    | Extends   | `target` | `lib`                         | `module`   | `moduleResolution` | Emits       | Use for                                                             |
 | ---------- | --------- | -------- | ----------------------------- | ---------- | ------------------ | ----------- | ------------------------------------------------------------------- |
 | `base`     | —         | es2025   | es2025                        | nodenext   | nodenext           | yes         | Starting point for custom variants                                  |
 | `node`     | base      | es2025   | es2025                        | nodenext   | nodenext           | yes         | Node.js libraries, services, CLIs (build → `dist/`)                 |
-| `native`   | node      | es2025   | es2025                        | nodenext   | nodenext           | **no**      | Projects run directly by Node, bun or tsx — no build step                              |
+| `native`   | node      | es2025   | es2025                        | nodenext   | nodenext           | **no**      | Projects run directly by Node, bun or tsx — no build step           |
 | `browser`  | base      | es2022   | es2022 + dom                  | preserve   | bundler            | **no**      | Browser apps processed by a bundler (Vite, esbuild, webpack, Rollup) |
 | `react`    | browser   | es2022   | es2022 + dom                  | preserve   | bundler            | **no**      | React apps (automatic JSX runtime, `jsxImportSource: react`)        |
 
@@ -229,6 +231,28 @@ There is no `node20` value for `moduleResolution`: `node16` is the one that goes
 
 This only changes the module rules. If your code runs on an older Node version, also set a matching `target` and `lib`, and install the `@types/node` version for it. The base accepts ES2025 APIs, and an older Node version may not have all of them.
 
+## Versions and updates
+
+A stricter option can break the build of a project, so the version number tells you what to expect:
+
+| Change | Before 1.0 | From 1.0 |
+| --- | --- | --- |
+| Can cause new type errors, or changes the files that `tsc` writes | minor (`0.1.0` → `0.2.0`) | major |
+| New variant, or support for a new TypeScript version | minor | minor |
+| Anything else | patch | patch |
+
+The [changelog](CHANGELOG.md) lists the changes of each version.
+
+Projects don't get a new version by themselves: the lock file keeps the installed one, and `^0.1.0` doesn't accept `0.2.0`. To update a project:
+
+1. Read the changelog.
+2. Run `npm install --save-dev @sheplu/tsconfig@latest`.
+3. Run the type check and the build of the project.
+
+To keep many projects in sync, let Dependabot or Renovate open these updates as pull requests, so the CI of each project checks them.
+
+To prepare a release of this package, open a pull request that updates `version` in `package.json` and the changelog.
+
 ## Validating the configs locally
 
 ```sh
@@ -238,7 +262,7 @@ npm test
 Packs the package, installs it in temporary projects outside the repository, and uses it there with TypeScript 6 and TypeScript 7:
 
 - every variant compiles real code; the compiled output of a `node` project runs, and a `native` project runs from its `.ts` files
-- the quick start examples of this README compile
+- the examples of this README compile
 - code that breaks a rule is rejected with the expected error
 
 The tests need Node.js 24 or later. They don't run on Windows.
