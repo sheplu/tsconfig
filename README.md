@@ -145,6 +145,7 @@ No need for classic-runtime options (`jsxFactory`, `jsxFragmentFactory`, `reactN
 The base leaves these alone because they are not shareable:
 
 - **Project-local paths** (you set these in your own `tsconfig.json`): `baseUrl`, `rootDir`, `outDir`, `declarationDir`, `tsBuildInfoFile`, `mapRoot`, `sourceRoot`, `files`, `include`, `exclude`, `references`
+- **Project-specific lists**: `paths`, `rootDirs`, `moduleSuffixes`, `customConditions`, `plugins` — an empty value in the base would erase the one from another config. `types` is the exception: the base sets it to `[]` on purpose, so that installed `@types` packages are not all included
 - **Set by another option**: `incremental` — `composite: true` needs it on, and fails with `TS6379` if the base sets it to `false`
 - **Deprecated / removed in TS 6**: `charset`, `importsNotUsedAsValues`, `keyofStringsOnly`, `noImplicitUseStrict`, `noStrictGenericChecks`, `out`, `outFile`, `preserveValueImports`, `suppressExcessPropertyErrors`, `suppressImplicitAnyIndexErrors`, `downlevelIteration`, `reactNamespace`, `jsxFactory`, `jsxFragmentFactory`
 - **Runtime diagnostics / watch tuning** (CLI flags, not shareable policy): `diagnostics`, `explainFiles`, `extendedDiagnostics`, `generateCpuProfile`, `generateTrace`, `listEmittedFiles`, `listFiles`, `noCheck`, `traceResolution`, `watchOptions`, `typeAcquisition`
@@ -161,6 +162,16 @@ Whatever the variant, these belong in your own `tsconfig.json` and not in the sh
 | `rootDir` | `"src"` | Controls the layout inside `outDir` |
 | `types` | `["node", "vitest", ...]` | The base leaves this empty to avoid pulling in unwanted ambient types |
 | `paths` | your alias map | Project-local aliases |
+
+### Extending several configs
+
+When two configs set the same option, the last one in the list wins. Put this package first and your own configs after it:
+
+```jsonc
+{
+  "extends": ["@sheplu/tsconfig/node", "./tsconfig.aliases.json"]
+}
+```
 
 ## Opting out
 
