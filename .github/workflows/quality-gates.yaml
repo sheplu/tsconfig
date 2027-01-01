@@ -1,0 +1,135 @@
+name: Quality Gates
+
+# No branch filter on pull requests: stacked pull requests, which target
+# another branch than main, are checked too.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  osv-scan:
+    name: OSV Scan
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: OSV Scan
+        env:
+          OSV_VERSION: 2.8.1
+          OSV_SHA256: 883a9bd165b837e92a745ec87d7a307d663420009f553d1a78415a399a7d63fc
+        run: |
+          set -euo pipefail
+          curl -sSLo osv-scanner "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_arm64"
+          echo "${OSV_SHA256}  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+          ./osv-scanner --lockfile=package-lock.json
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Semgrep
+        run: |
+          pipx install semgrep
+
+      - name: Semgrep Scan
+        run: |
+          semgrep scan --config auto --error
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: |
+          npm ci --prefer-offline
+
+      - name: Audit
+        run: |
+          npm audit --audit-level=low
+
+  package:
+    name: Package
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pack
+        run: |
+          npm pack 2>&1 | tee pack-output.txt
+
+      - name: Check Package Size
+        run: |
+          set -euo pipefail
+          TARBALL=$(ls ./*.tgz)
+          SIZE=$(stat --format=%s "$TARBALL")
+          echo "Package: $TARBALL"
+          echo "Size: ${SIZE} bytes"
+          echo ""
+          echo "Contents:"
+          tar tzf "$TARBALL"
+          echo ""
+          if [ "$SIZE" -gt 20480 ]; then
+            echo "::error::Package size ${SIZE} bytes exceeds the 20 KB limit"
+            exit 1
+          fi
+          echo "✓ Package size is within the 20 KB limit"
+
+  test:
+    name: Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [24, 26]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install Dependencies
+        run: |
+          npm ci --prefer-offline
+
+      - name: Tests
+        run: |
+          npm test
