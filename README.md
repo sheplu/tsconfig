@@ -1,6 +1,6 @@
 # @sheplu/tsconfig
 
-Reusable, fully-descriptive TypeScript 6 `tsconfig` bases.
+Reusable, fully-descriptive TypeScript 6 and 7 `tsconfig` bases.
 
 Every non-deprecated compiler option is listed **explicitly**, even when the value matches the TypeScript 6 default, so extending a config tells you at a glance exactly what is enforced — no hidden defaults, no guessing which flag changed between TS versions.
 
@@ -12,7 +12,7 @@ This package takes the opposite stance: the base is long on purpose. If a flag i
 
 ## Requirements
 
-- TypeScript `^6.0.0` (peer dependency — TS 6 removed `outFile`, `moduleResolution: classic`, and `amd`/`umd`/`systemjs`/`none` module kinds, which this package relies on being gone)
+- TypeScript `^6.0.0 || ^7.0.0` (peer dependency — `outFile`, `moduleResolution: classic`, and the `amd`/`umd`/`systemjs`/`none` module kinds are deprecated in TS 6 and removed in TS 7, so this package leaves them out)
 
 ## Install
 
@@ -196,3 +196,10 @@ npm test
 ```
 
 Runs `tsc --noEmit` against a small fixture for each variant, ensuring every option in every file is valid under the installed TypeScript version.
+
+To run the same checks on TypeScript 6 (still covered by the peer range), install it without touching the lock file, then restore the locked version afterwards:
+
+```sh
+npm install --no-save --package-lock=false typescript@6 && npm test
+npm ci
+```

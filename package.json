@@ -2,13 +2,14 @@
   "name": "@sheplu/tsconfig",
   "version": "0.1.0",
   "type": "module",
-  "description": "Reusable, fully-descriptive TypeScript 6 tsconfig bases (node, browser, react) that enforce quality, best-practice and security rules.",
+  "description": "Reusable, fully-descriptive TypeScript 6 and 7 tsconfig bases (node, browser, react) that enforce quality, best-practice and security rules.",
   "license": "MIT",
   "author": "Jean Burellier",
   "keywords": [
     "tsconfig",
     "typescript",
     "typescript-6",
+    "typescript-7",
     "strict",
     "config",
     "shared-config"
@@ -42,11 +43,11 @@
     "test:react": "tsc --noEmit --project test/tsconfig.react.test.json"
   },
   "peerDependencies": {
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.0 || ^7.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "@types/react": "^19.0.0",
-    "typescript": "^6.0.3"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
   }
 }
