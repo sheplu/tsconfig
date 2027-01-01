@@ -32,6 +32,11 @@ npm install --save-dev @sheplu/tsconfig typescript
 
 ## Quick start
 
+The Node and native examples need two things in your project:
+
+- the Node types: `npm install --save-dev @types/node`
+- `"type": "module"` in your `package.json`. Without it, TypeScript treats `.ts` files as CommonJS and rejects `import` and `export` (`TS1295`, `TS1287`).
+
 ### Node library (emits `dist/`)
 
 ```jsonc
@@ -77,13 +82,15 @@ tsx src/index.ts
 
 ### React app
 
+```sh
+npm install react react-dom
+npm install --save-dev @types/react @types/react-dom
+```
+
 ```jsonc
 {
   "extends": "@sheplu/tsconfig/react",
-  "include": ["src/**/*"],
-  "compilerOptions": {
-    "types": ["react", "react-dom"]
-  }
+  "include": ["src/**/*"]
 }
 ```
 
