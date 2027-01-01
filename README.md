@@ -26,7 +26,7 @@ npm install --save-dev @sheplu/tsconfig typescript
 | ---------- | --------- | -------- | ----------------------------- | ---------- | ------------------ | ----------- | ------------------------------------------------------------------- |
 | `base`     | —         | es2025   | es2025                        | nodenext   | nodenext           | yes         | Starting point for custom variants                                  |
 | `node`     | base      | es2025   | es2025                        | nodenext   | nodenext           | yes         | Node.js libraries, services, CLIs (build → `dist/`)                 |
-| `native`   | node      | es2025   | es2025                        | nodenext   | nodenext           | **no**      | Projects run directly by `node --experimental-strip-types` / bun / tsx — no build step |
+| `native`   | node      | es2025   | es2025                        | nodenext   | nodenext           | **no**      | Projects run directly by Node, bun or tsx — no build step                              |
 | `browser`  | base      | es2022   | es2022 + dom                  | preserve   | bundler            | **no**      | Browser apps processed by a bundler (Vite, esbuild, webpack, Rollup) |
 | `react`    | browser   | es2022   | es2022 + dom                  | preserve   | bundler            | **no**      | React apps (automatic JSX runtime, `jsxImportSource: react`)        |
 
@@ -64,12 +64,14 @@ The Node and native examples need two things in your project:
 Run it directly:
 
 ```sh
-node --experimental-strip-types src/index.ts
+node src/index.ts
 # or
 bun src/index.ts
 # or
 tsx src/index.ts
 ```
+
+Node runs `.ts` files without a flag since 22.18 and 23.6. `ts-node` doesn't work with this package.
 
 ### Browser app with a bundler
 
@@ -127,10 +129,15 @@ Extends `node` and flips the emit-related flags so tsc acts as a pure type-check
 | `noEmit` | `true` | No build step — the runtime strips types |
 | `allowImportingTsExtensions` | `true` | Source files write `./foo.ts` directly |
 | `rewriteRelativeImportExtensions` | `true` | If you ever *do* emit, rewrites `./foo.ts` → `./foo.js` |
-| `erasableSyntaxOnly` | `true` | Forbids TS syntax Node's `--experimental-strip-types` can't erase (enums, namespaces, parameter properties, `import =`) |
+| `erasableSyntaxOnly` | `true` | Forbids TypeScript syntax that Node can't erase: enums, namespaces that contain code, parameter properties, `import =` |
 | `sourceMap`, `declaration`, `declarationMap` | `false` | Redundant when nothing is emitted |
 
-Use this when your app is run by `node --experimental-strip-types`, `bun`, `tsx`, or `ts-node` — i.e. you never ship compiled `.js`.
+Use this when Node, `bun` or `tsx` runs your `.ts` files, so you never ship compiled `.js`.
+
+Two mistakes pass the type check and then fail in Node:
+
+- **A relative import that ends in `.js`** while only the `.ts` file exists (`ERR_MODULE_NOT_FOUND`). Write `./file.ts`.
+- **Decorators** (`SyntaxError`). Node doesn't support them yet.
 
 ### `browser`
 
