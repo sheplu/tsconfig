@@ -153,17 +153,19 @@ Extends `browser` and turns on the automatic JSX runtime:
 - `jsx: react-jsx`
 - `jsxImportSource: react`
 
-No need for classic-runtime options (`jsxFactory`, `jsxFragmentFactory`, `reactNamespace`) — they're deprecated and omitted by design.
+The options of the classic JSX runtime (`jsxFactory`, `jsxFragmentFactory`, `reactNamespace`) don't apply to the automatic runtime, so they are left out.
 
 ## What is intentionally omitted
 
 The base leaves these options alone. A test compares this list with the options of both compilers.
 
-- **Project-local paths** (you set these in your own `tsconfig.json`): `baseUrl`, `rootDir`, `outDir`, `declarationDir`, `tsBuildInfoFile`, `mapRoot`, `sourceRoot`, `files`, `include`, `exclude`, `references`
+- **Project-local paths** (you set these in your own `tsconfig.json`): `rootDir`, `outDir`, `declarationDir`, `tsBuildInfoFile`, `mapRoot`, `sourceRoot`, `files`, `include`, `exclude`, `references`
 - **Lookup of type packages**: `typeRoots` — it is relative to the file that sets it, so in a shared config it points inside the installed package
 - **Project-specific lists**: `paths`, `rootDirs`, `moduleSuffixes`, `customConditions`, `plugins` — an empty value in the base would erase the one from a config listed before this package. `types` is the exception: the base sets it to `[]` on purpose, so that installed `@types` packages are not all included
 - **Set by another option**: `incremental` — `composite: true` needs it on, and fails with `TS6379` if the base sets it to `false`
-- **Deprecated / removed in TS 6**: `charset`, `importsNotUsedAsValues`, `keyofStringsOnly`, `noImplicitUseStrict`, `noStrictGenericChecks`, `out`, `outFile`, `preserveValueImports`, `suppressExcessPropertyErrors`, `suppressImplicitAnyIndexErrors`, `downlevelIteration`, `reactNamespace`, `jsxFactory`, `jsxFragmentFactory`
+- **Classic JSX runtime**: `jsxFactory`, `jsxFragmentFactory`, `reactNamespace` — not used by the automatic runtime of the `react` variant
+- **Deprecated in TypeScript 6, removed in 7**: `baseUrl`, `outFile`, `downlevelIteration`
+- **Already removed in TypeScript 6**: `charset`, `importsNotUsedAsValues`, `keyofStringsOnly`, `noImplicitUseStrict`, `noStrictGenericChecks`, `out`, `preserveValueImports`, `suppressExcessPropertyErrors`, `suppressImplicitAnyIndexErrors`
 - **Diagnostics** (useful for one run, on the command line): `diagnostics`, `explainFiles`, `extendedDiagnostics`, `generateCpuProfile`, `generateTrace`, `listEmittedFiles`, `listFiles`, `traceResolution`
 - **Watch and editor tuning** (each project decides): `preserveWatchOutput`, `assumeChangesOnlyAffectDirectDependencies`, `watchOptions`, `typeAcquisition`
 - **Migration**: `ignoreDeprecations` — it hides the messages that tell you to update a config
@@ -176,7 +178,7 @@ Whatever the variant, these belong in your own `tsconfig.json` and not in the sh
 | Option | Typical value | Why |
 | --- | --- | --- |
 | `include` | `["src/**/*"]` | Which files are part of the program |
-| `exclude` | `["${configDir}/dist", "${configDir}/coverage"]` | `${configDir}` (TS 5.5+) resolves relative to the tsconfig that declares it |
+| `exclude` | `["${configDir}/dist", "${configDir}/coverage"]` | `${configDir}` is the folder of your own `tsconfig.json`, even when a config you extend uses it |
 | `outDir` | `"dist"` | Where `.js` is emitted |
 | `rootDir` | `"src"` | Controls the layout inside `outDir` |
 | `types` | `["node", "vitest", ...]` | The base leaves this empty to avoid pulling in unwanted ambient types |
