@@ -12,7 +12,7 @@ This package takes the opposite stance: the base is long on purpose. If a flag i
 
 ## Requirements
 
-- TypeScript `^6.0.0 || ^7.0.0` (peer dependency — TS 6 removed, and TS 7 keeps out, `outFile`, `moduleResolution: classic`, and `amd`/`umd`/`systemjs`/`none` module kinds, which this package relies on being gone)
+- TypeScript `^6.0.0 || ^7.0.0` (peer dependency — `outFile`, `moduleResolution: classic`, and the `amd`/`umd`/`systemjs`/`none` module kinds are deprecated in TS 6 and removed in TS 7, so this package leaves them out)
 
 ## Install
 
