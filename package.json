@@ -24,6 +24,7 @@
     "tsconfig.native.json",
     "tsconfig.browser.json",
     "tsconfig.react.json",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
