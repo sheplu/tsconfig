@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "_comment": "Native TypeScript execution variant. For projects run directly by Node's --experimental-strip-types, bun, ts-node, or tsx — no build step. Source files use explicit .ts extensions on relative imports.",
+  "_comment": "Native TypeScript execution variant. For projects whose .ts files are run directly by Node, bun or tsx — no build step. Relative imports must end in .ts.",
   "extends": "./tsconfig.node.json",
   "compilerOptions": {
     "noEmit": true,
