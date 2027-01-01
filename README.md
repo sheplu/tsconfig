@@ -27,8 +27,8 @@ npm install --save-dev @sheplu/tsconfig typescript
 | `base`     | —         | es2025   | es2025                        | nodenext   | nodenext           | yes         | Starting point for custom variants                                  |
 | `node`     | base      | es2025   | es2025                        | nodenext   | nodenext           | yes         | Node.js libraries, services, CLIs (build → `dist/`)                 |
 | `native`   | node      | es2025   | es2025                        | nodenext   | nodenext           | **no**      | Projects run directly by `node --experimental-strip-types` / bun / tsx — no build step |
-| `browser`  | base      | es2022   | es2025 + dom + dom.iterable   | preserve   | bundler            | yes         | Browser apps processed by a bundler (Vite, esbuild, webpack, Rollup) |
-| `react`    | browser   | es2022   | es2025 + dom + dom.iterable   | preserve   | bundler            | yes         | React apps (automatic JSX runtime, `jsxImportSource: react`)        |
+| `browser`  | base      | es2022   | es2025 + dom + dom.iterable   | preserve   | bundler            | **no**      | Browser apps processed by a bundler (Vite, esbuild, webpack, Rollup) |
+| `react`    | browser   | es2022   | es2025 + dom + dom.iterable   | preserve   | bundler            | **no**      | React apps (automatic JSX runtime, `jsxImportSource: react`)        |
 
 ## Quick start
 
@@ -71,10 +71,7 @@ tsx src/index.ts
 ```jsonc
 {
   "extends": "@sheplu/tsconfig/browser",
-  "include": ["src/**/*"],
-  "compilerOptions": {
-    "outDir": "dist"
-  }
+  "include": ["src/**/*"]
 }
 ```
 
@@ -85,7 +82,6 @@ tsx src/index.ts
   "extends": "@sheplu/tsconfig/react",
   "include": ["src/**/*"],
   "compilerOptions": {
-    "outDir": "dist",
     "types": ["react", "react-dom"]
   }
 }
@@ -127,7 +123,8 @@ Use this when your app is run by `node --experimental-strip-types`, `bun`, `tsx`
 
 - `target: es2022` (widely supported by evergreen browsers without polyfills)
 - `lib: ["es2025", "dom", "dom.iterable"]`
-- `module: preserve`, `moduleResolution: bundler` — tells tsc "a bundler owns the module system, just type-check"
+- `module: preserve`, `moduleResolution: bundler` — tells tsc that a bundler owns the module system
+- `noEmit: true` — tsc only checks types, the bundler writes the output. To write files with tsc, for example for a component library, set `noEmit: false`, `outDir` and `rootDir` in your own config
 
 ### `react`
 
