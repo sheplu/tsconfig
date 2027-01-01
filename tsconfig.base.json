@@ -39,7 +39,6 @@
     "moduleSuffixes": [],
     "paths": {},
     "rootDirs": [],
-    "typeRoots": ["./node_modules/@types"],
     "types": [],
 
     "declaration": true,
