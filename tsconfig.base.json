@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "_comment": "Fully-descriptive TypeScript 6 base config. Every non-deprecated, environment-agnostic compilerOption is listed explicitly, even when the value equals the TS 6 default, so consumers can read the file and know exactly what is being enforced.",
+  "_comment": "Fully-descriptive base config for TypeScript 6 and 7. Every compilerOption that works on both is set here or in a variant, even when the value equals the default, or named with a reason in the README section 'What is intentionally omitted'.",
   "compilerOptions": {
     "strict": true,
     "alwaysStrict": true,
@@ -74,11 +74,13 @@
     "noLib": false,
     "libReplacement": false,
 
+    "noCheck": false,
     "skipLibCheck": true,
     "skipDefaultLibCheck": false,
 
     "pretty": true,
     "noErrorTruncation": true,
+    "stableTypeOrdering": true,
 
     "composite": false,
     "disableReferencedProjectLoad": false,
