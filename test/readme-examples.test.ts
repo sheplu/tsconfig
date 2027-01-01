@@ -51,10 +51,17 @@ const expectations: Record<string, Expectation> = {
   },
 };
 
+const aliasFiles = {
+  "tsconfig.aliases.json": JSON.stringify({ compilerOptions: { paths: { "#lib/*": ["./lib/*"] } } }),
+  "lib/one.ts": "export const one = 1;\n",
+  "index.ts": 'import { one } from "#lib/one.js";\n\nexport const two = one + one;\n',
+};
+
 const listFiles = (directory: string): string[] =>
   globSync("**/*.*", { cwd: directory, exclude: (name) => name === "node_modules" }).toSorted();
 
 const examples = readExamples("Quick start");
+const overrides = ["Common overrides", "Opting out"].flatMap(readExamples);
 
 test("the quick start has one example per variant", () => {
   const variants = examples.map(({ config }) => /@sheplu\/tsconfig\/(\w+)/.exec(config)?.[1]);
@@ -62,6 +69,22 @@ test("the quick start has one example per variant", () => {
 });
 
 for (const compiler of compilers) {
+  for (const { title, config } of overrides) {
+    test(`${compiler.name}: README example "${title}"`, (t) => {
+      const directory = createProject(t, {
+        files: {
+          "tsconfig.json": config,
+          "index.ts": 'import { cpus } from "node:os";\n\nexport const count = (): number => cpus().length;\n',
+          ...(config.includes("tsconfig.aliases.json") ? aliasFiles : {}),
+        },
+        types: ["@types/node"],
+      });
+      installPackage(directory);
+      const result = tsc(compiler, directory);
+      assert.equal(result.status, 0, result.output);
+    });
+  }
+
   for (const { title, config } of examples) {
     test(`${compiler.name}: README example "${title}"`, (t) => {
       const variant = /@sheplu\/tsconfig\/(\w+)/.exec(config)?.[1] ?? "";
