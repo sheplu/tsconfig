@@ -140,6 +140,7 @@ No need for classic-runtime options (`jsxFactory`, `jsxFragmentFactory`, `reactN
 The base leaves these alone because they are not shareable:
 
 - **Project-local paths** (you set these in your own `tsconfig.json`): `baseUrl`, `rootDir`, `outDir`, `declarationDir`, `tsBuildInfoFile`, `mapRoot`, `sourceRoot`, `files`, `include`, `exclude`, `references`
+- **Set by another option**: `incremental` — `composite: true` needs it on, and fails with `TS6379` if the base sets it to `false`
 - **Deprecated / removed in TS 6**: `charset`, `importsNotUsedAsValues`, `keyofStringsOnly`, `noImplicitUseStrict`, `noStrictGenericChecks`, `out`, `outFile`, `preserveValueImports`, `suppressExcessPropertyErrors`, `suppressImplicitAnyIndexErrors`, `downlevelIteration`, `reactNamespace`, `jsxFactory`, `jsxFragmentFactory`
 - **Runtime diagnostics / watch tuning** (CLI flags, not shareable policy): `diagnostics`, `explainFiles`, `extendedDiagnostics`, `generateCpuProfile`, `generateTrace`, `listEmittedFiles`, `listFiles`, `noCheck`, `traceResolution`, `watchOptions`, `typeAcquisition`
 

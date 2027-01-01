@@ -73,7 +73,7 @@ export function installPackage(directory: string): void {
 }
 
 export function tsc(compiler: Compiler, cwd: string, ...args: string[]): TscResult {
-  const result = spawnSync(process.execPath, [compiler.bin, "--pretty", "false", ...args], {
+  const result = spawnSync(process.execPath, [compiler.bin, ...args, "--pretty", "false"], {
     cwd,
     encoding: "utf8",
   });

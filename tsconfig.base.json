@@ -85,7 +85,6 @@
     "noErrorTruncation": true,
 
     "composite": false,
-    "incremental": false,
     "disableReferencedProjectLoad": false,
     "disableSolutionSearching": false,
     "disableSourceOfProjectReferenceRedirect": false,
