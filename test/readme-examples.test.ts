@@ -11,6 +11,7 @@ interface Example {
 interface Expectation {
   file: string;
   source: string;
+  types: string[];
   writes: string[];
 }
 
@@ -31,22 +32,26 @@ const expectations: Record<string, Expectation> = {
   node: {
     file: "src/index.ts",
     source: 'import { cpus } from "node:os";\n\nexport const count = (): number => cpus().length;\n',
+    types: ["@types/node"],
     writes: ["dist/index.d.ts", "dist/index.d.ts.map", "dist/index.js", "dist/index.js.map"],
   },
   native: {
     file: "src/index.ts",
     source: 'import { cpus } from "node:os";\n\nexport const count = (): number => cpus().length;\n',
+    types: ["@types/node"],
     writes: [],
   },
   browser: {
     file: "src/index.ts",
     source: 'export const title = (): string => document.querySelector("h1")?.textContent ?? "";\n',
+    types: [],
     writes: [],
   },
   react: {
     file: "src/index.tsx",
     source:
       'import { createRoot } from "react-dom/client";\n\nconst App = () => <h1>Hello</h1>;\n\ncreateRoot(document.body).render(<App />);\n',
+    types: ["@types/react", "@types/react-dom"],
     writes: [],
   },
 };
@@ -92,7 +97,7 @@ for (const compiler of compilers) {
       assert.ok(expected, `no expectation for "${variant}"`);
       const directory = createProject(t, {
         files: { "tsconfig.json": config, [expected.file]: expected.source },
-        types: ["@types/node", "@types/react", "@types/react-dom"],
+        types: expected.types,
       });
       installPackage(directory);
       const before = listFiles(directory);
@@ -102,6 +107,19 @@ for (const compiler of compilers) {
         listFiles(directory).filter((file) => !before.includes(file)),
         expected.writes,
       );
+    });
+  }
+
+  for (const { title, config } of examples.filter((example) => /tsconfig\/(node|native)"/.test(example.config))) {
+    test(`${compiler.name}: README example "${title}" needs "type": "module"`, (t) => {
+      const directory = createProject(t, {
+        files: { "package.json": "{}", "tsconfig.json": config, "src/index.ts": expectations["node"]?.source ?? "" },
+        types: ["@types/node"],
+      });
+      installPackage(directory);
+      const { output } = tsc(compiler, directory);
+      assert.match(output, /error TS1295:/);
+      assert.match(output, /error TS1287:/);
     });
   }
 }
