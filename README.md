@@ -180,33 +180,23 @@ When two configs set the same option, the last one in the list wins. Put this pa
 
 ## Opting out
 
-### Pure-ESM codebase? You can drop `esModuleInterop`
-
-The base sets `esModuleInterop: true` because it's needed whenever you import a CommonJS module using default-import syntax. If your project is fully ESM and uses `verbatimModuleSyntax` (which it inherits from the base), you can safely override:
-
-```jsonc
-{
-  "extends": "@sheplu/tsconfig/node",
-  "compilerOptions": {
-    "esModuleInterop": false,
-    "allowSyntheticDefaultImports": false
-  }
-}
-```
-
 ### Need to pin a specific Node version
 
-The base uses `module: nodenext` / `moduleResolution: nodenext`, which tracks the current Node LTS. To pin behavior to a specific release, override per-project:
+The base uses `module: nodenext` and `moduleResolution: nodenext`, which follow the newest Node behavior supported by your TypeScript version. To keep the module rules of Node 20, override both:
 
 ```jsonc
 {
   "extends": "@sheplu/tsconfig/node",
   "compilerOptions": {
     "module": "node20",
-    "moduleResolution": "node20"
+    "moduleResolution": "node16"
   }
 }
 ```
+
+There is no `node20` value for `moduleResolution`: `node16` is the one that goes with it.
+
+This only changes the module rules. If your code runs on an older Node version, also set a matching `target` and `lib`, and install the `@types/node` version for it. The base accepts ES2025 APIs, and an older Node version may not have all of them.
 
 ## Validating the configs locally
 
