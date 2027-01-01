@@ -95,7 +95,7 @@ Quality / security / best-practice checks turned on in `base` (and therefore in 
 - **Extra soundness** — `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `useUnknownInCatchVariables`
 - **Hygiene** — `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`
 - **Module safety** — `isolatedModules` + `verbatimModuleSyntax` (forces explicit `import type`, keeps files transpilable by swc/esbuild/Node's strip-types), `moduleDetection: force`, `noUncheckedSideEffectImports`, `forceConsistentCasingInFileNames`
-- **Emit safety** — `noEmitOnError: true`, `stripInternal: true`, declarations + source maps on by default
+- **Emit safety** — `noEmitOnError: true`, declarations + source maps on by default
 
 ## What each variant adds on top
 
@@ -104,6 +104,11 @@ Quality / security / best-practice checks turned on in `base` (and therefore in 
 - `target: es2025`, `lib: ["es2025"]`
 - `module: nodenext`, `moduleResolution: nodenext` — honors `package.json#type` and the `exports`/`imports` fields
 - `types: ["node"]` — note you still need to `npm install -D @types/node`
+
+For a library:
+
+- `stripInternal` is off. It removes everything marked `@internal` from the `.d.ts` files without checking that the public types still work. If you turn it on, also check the `.d.ts` files with `skipLibCheck: false`.
+- Don't export a `const enum`. Projects with `verbatimModuleSyntax`, which the base turns on, can't use it (`TS2748`). Export a normal enum or a constant object.
 
 ### `native`
 

@@ -55,7 +55,7 @@
     "noEmitOnError": true,
     "preserveConstEnums": true,
     "removeComments": false,
-    "stripInternal": true,
+    "stripInternal": false,
 
     "allowJs": false,
     "checkJs": false,
