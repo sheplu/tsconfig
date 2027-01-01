@@ -195,11 +195,9 @@ The base uses `module: nodenext` / `moduleResolution: nodenext`, which tracks th
 npm test
 ```
 
-Runs `tsc --noEmit` against a small fixture for each variant, ensuring every option in every file is valid under the installed TypeScript version.
+Checks each variant in two ways:
 
-To run the same checks on TypeScript 6 (still covered by the peer range), install it without touching the lock file, then restore the locked version afterwards:
+- compiles a small fixture with the files of this repository, so every option is valid
+- packs the package, installs it in temporary projects outside the repository, and compiles real code there with TypeScript 6 and TypeScript 7
 
-```sh
-npm install --no-save --package-lock=false typescript@6 && npm test
-npm ci
-```
+The tests need Node.js 24 or later. They don't run on Windows.
