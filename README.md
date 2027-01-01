@@ -98,22 +98,22 @@ npm install --save-dev @types/react @types/react-dom
 
 ## What the base enforces
 
-Quality / security / best-practice checks turned on in `base` (and therefore in every variant):
+What `base` turns on. Each variant section below says what it changes:
 
 - **All strict checks** — `strict: true` plus every individual `strict*` flag explicitly set, so nothing relies on a future default change
 - **Extra soundness** — `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `useUnknownInCatchVariables`
 - **Hygiene** — `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`
 - **Module safety** — `isolatedModules` + `verbatimModuleSyntax` (forces explicit `import type`, keeps files transpilable by swc/esbuild/Node's strip-types), `moduleDetection: force`, `noUncheckedSideEffectImports`, `forceConsistentCasingInFileNames`
-- **Emit safety** — `noEmitOnError: true`, declarations + source maps on by default
+- **Emit safety** — `noEmitOnError: true`, declarations + source maps on by default (`native` turns them off)
 - **Same result on TypeScript 6 and 7** — `stableTypeOrdering: true` makes TypeScript 6 order union types like TypeScript 7, so the same code gives the same declarations more often
 
 ## What each variant adds on top
 
 ### `node`
 
-- `target: es2025`, `lib: ["es2025"]`
-- `module: nodenext`, `moduleResolution: nodenext` — honors `package.json#type` and the `exports`/`imports` fields
-- `types: ["node"]` — note you still need to `npm install -D @types/node`
+- `types: ["node"]` — you still need to install `@types/node`
+
+Everything else comes from the base, which already targets Node: `target: es2025`, `lib: ["es2025"]`, and `nodenext` modules, which follow the `type`, `exports` and `imports` fields of `package.json`.
 
 For a library:
 
@@ -162,6 +162,8 @@ The base leaves these options alone. A test compares this list with the options 
 - **Project-local paths** (you set these in your own `tsconfig.json`): `rootDir`, `outDir`, `declarationDir`, `tsBuildInfoFile`, `mapRoot`, `sourceRoot`, `files`, `include`, `exclude`, `references`
 - **Lookup of type packages**: `typeRoots` — it is relative to the file that sets it, so in a shared config it points inside the installed package
 - **Project-specific lists**: `paths`, `rootDirs`, `moduleSuffixes`, `customConditions`, `plugins` — an empty value in the base would erase the one from a config listed before this package. `types` is the exception: the base sets it to `[]` on purpose, so that installed `@types` packages are not all included
+- **No effect here**: `skipDefaultLibCheck` — `skipLibCheck: true` already covers it
+- **Depends on where tsc runs**: `pretty` — `true` would write color codes into files and CI logs
 - **Set by another option**: `incremental` — `composite: true` needs it on, and fails with `TS6379` if the base sets it to `false`
 - **Classic JSX runtime**: `jsxFactory`, `jsxFragmentFactory`, `reactNamespace` — not used by the automatic runtime of the `react` variant
 - **Deprecated in TypeScript 6, removed in 7**: `baseUrl`, `outFile`, `downlevelIteration`
@@ -195,6 +197,19 @@ When two configs set the same option, the last one in the list wins. Put this pa
 ```
 
 ## Opting out
+
+### Need to relax a strict rule
+
+The base sets `strict` and each of its rules, so `"strict": false` alone changes almost nothing. Turn off the rule you mean:
+
+```jsonc
+{
+  "extends": "@sheplu/tsconfig/node",
+  "compilerOptions": {
+    "noPropertyAccessFromIndexSignature": false
+  }
+}
+```
 
 ### Need to pin a specific Node version
 

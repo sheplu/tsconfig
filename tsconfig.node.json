@@ -1,12 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "_comment": "Node.js variant. Extends the fully-descriptive base and only overrides the environment-specific values (lib, types).",
+  "_comment": "Node.js variant. The base already targets Node, so this only adds the Node types.",
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2025",
-    "lib": ["es2025"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
     "types": ["node"]
   }
 }

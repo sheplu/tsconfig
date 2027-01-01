@@ -76,9 +76,7 @@
 
     "noCheck": false,
     "skipLibCheck": true,
-    "skipDefaultLibCheck": false,
 
-    "pretty": true,
     "noErrorTruncation": true,
     "stableTypeOrdering": true,
 
